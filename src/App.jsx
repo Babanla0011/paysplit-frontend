@@ -231,7 +231,9 @@ const submitKyc = async (e) => {
 e.preventDefault();
 setLoading(true);
 try {
-await api("/api/v1/kyc/submit", { method: "POST", body: kycForm });
+const phone = String(kycForm.phoneNumber || kycForm.phone || "").replace(/\D/g, "").replace(/^(234|0)/, "");
+await api("/api/v1/kyc/profile", { method: "PUT", body: { countryCode: "NG", phoneNumber: phone } });
+await api("/api/v1/kyc/identity/nigeria", { method: "POST", body: kycForm.bvn ? { method: "bvn", idNumber: kycForm.bvn } : { method: "nin", idNumber: kycForm.nin } });
 await api("/api/v1/kyc/liveness", { method: "POST", body: { passed: true } }).catch(() => {});
 notify("ok", "KYC submitted!");
 loadAll();
